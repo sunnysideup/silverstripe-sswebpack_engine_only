@@ -32,5 +32,8 @@
       "composer/installers": true,
       "silverstripe/vendor-plugin": true
     }
+  },
+  "require": {
+    "silverstripe/framework": "^6.3.10"
   }
 }
