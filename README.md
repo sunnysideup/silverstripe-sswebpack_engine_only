@@ -85,6 +85,7 @@ variables the config reads.
 | `-d, --dist DIR`         | `<theme>/dist`                 | Output folder                             |
 | `-n, --node-dir DIR`     | `<theme>/my_node_modules`      | Extra node_modules location               |
 | `--jquery` / `--no-jquery` | excluded                     | Include / exclude jQuery in the bundle    |
+| `--runtime` / `--no-runtime` | no runtime.js              | Emit webpack's runtime as a separate `runtime.js` |
 | `-h, --help`             |                                | Show help                                 |
 
 `hot`-only flags:
@@ -174,7 +175,7 @@ flash of unstyled content on first paint). Two ways to handle it:
 ### Simplest fallback: `watch`
 
 If you would rather not touch Apache at all, `webpack watch` writes the real
-`runtime.js`, `app.js`, and `main.css` to `dist/` on every save. Your production
+`app.js` and `main.css` to `dist/` on every save. Your production
 links already point there — just refresh the browser yourself. No dev-server, no
 port, no socket, no template change.
 
@@ -227,12 +228,12 @@ Two options:
 2. **Manually** — reference the compiled files from the exposed `dist` folder:
 
    ```html
-   <script src="/_resources/themes/mytheme/dist/runtime.js"></script>
    <script src="/_resources/themes/mytheme/dist/app.js"></script>
    <link href="/_resources/themes/mytheme/dist/main.css" rel="stylesheet">
    ```
 
-   `runtime.js` is required in production too (it holds webpack's bootstrap from
-   `enableSingleRuntimeChunk`), and must load **before** `app.js`. See the hot
-   reloading section for the `main.css` note during `webpack hot`.
+   By default there is no separate `runtime.js`: webpack's bootstrap code is part
+   of `app.js`. If you build with `--runtime`, `runtime.js` is emitted as well and
+   must load **before** `app.js` (the requirements backend does this for you).
+   See the hot reloading section for the `main.css` note during `webpack hot`.
   

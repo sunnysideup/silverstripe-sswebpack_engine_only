@@ -40,6 +40,10 @@ const EDITOR_FILE_PROVIDED = arg('editor_file', 'src/editor.scss')
 
 const INCLUDE_JQUERY_PROVIDED = arg('include_jquery', 'yes')
 
+// Separate runtime.js (webpack bootstrap), to be loaded before app.js.
+// Off by default: with a single JS entry point it only costs an extra request.
+const RUNTIME_CHUNK_PROVIDED = arg('runtime_chunk', 'no')
+
 // Dev-server host/port (override with WEBPACK_DEV_HOST / WEBPACK_DEV_PORT)
 const DEV_HOST = arg('dev_host', 'localhost')
 const DEV_PORT = Number(arg('dev_port', '8080'))
@@ -73,6 +77,7 @@ const EDITOR_FILE = EDITOR_FILE_PROVIDED
   ? path.resolve(THEME_DIR, EDITOR_FILE_PROVIDED)
   : ''
 
+const RUNTIME_CHUNK = String(RUNTIME_CHUNK_PROVIDED).toLowerCase() === 'yes'
 const JQ_INCLUDED = String(INCLUDE_JQUERY_PROVIDED).toLowerCase() !== 'no'
 const MANIFEST_PREFIX = path.basename(DIST_DIR) || 'dist'
 
@@ -95,6 +100,7 @@ row('editor_file', EDITOR_FILE ? rel(EDITOR_FILE) : '(none)')
 row('node_dir', rel(NODE_DIR))
 row('dist_dir', rel(DIST_DIR))
 row('include_jquery', JQ_INCLUDED ? 'yes' : 'no')
+row('runtime_chunk', RUNTIME_CHUNK ? 'yes' : 'no')
 if (IS_DEV_SERVER) row('dev_server', `http://${DEV_HOST}:${DEV_PORT}`)
 if (IS_DEV_SERVER) row('served_at', PUBLIC_PATH_DEV)
 if (IS_DEV_SERVER) row('hmr_socket', WS_URL)
@@ -134,7 +140,6 @@ Encore
   .addStyleEntry('main', CSS_FILE)
   .enableSassLoader()
   .enableSourceMaps(!Encore.isProduction())
-  .enableSingleRuntimeChunk()
   .addAliases({
     my_node_modules: NODE_DIR,
     modules: NODE_DIR,
@@ -192,6 +197,12 @@ if (IS_DEV_SERVER) {
   Encore.setPublicPath('./')
 }
 
+if (RUNTIME_CHUNK) {
+  Encore.enableSingleRuntimeChunk()
+} else {
+  Encore.disableSingleRuntimeChunk()
+}
+
 // optional editor stylesheet (TinyMCE)
 if (EDITOR_FILE && fs.existsSync(EDITOR_FILE)) {
   Encore.addStyleEntry('editor', EDITOR_FILE)
@@ -199,6 +210,13 @@ if (EDITOR_FILE && fs.existsSync(EDITOR_FILE)) {
 
 // optional jQuery as a global ($ / jQuery / window.jQuery) for legacy code
 if (JQ_INCLUDED) {
+  // jQuery 4 resolves to its ES module build, which has no CommonJS export:
+  // legacy code using the provided $ / jQuery would receive the module
+  // namespace object instead of jQuery. Use the UMD build instead.
+  const jqUmd = path.join(NODE_DIR, 'jquery', 'dist', 'jquery.js')
+  if (fs.existsSync(jqUmd)) {
+    Encore.addAliases({ jquery$: jqUmd })
+  }
   Encore.autoProvidejQuery()
   Encore.autoProvideVariables({
     $: 'jquery',

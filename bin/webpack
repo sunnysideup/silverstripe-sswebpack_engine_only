@@ -64,6 +64,8 @@ print_help() {
      -n, --node-dir DIR   node_modules    (default <theme>/my_node_modules)
          --jquery         include jQuery in the bundle
          --no-jquery      exclude jQuery              (default)
+         --runtime        emit a separate runtime.js  (load before app.js)
+         --no-runtime     webpack runtime inside app.js (default)
      -h, --help           show this message
 
    Options for 'hot' only:
@@ -130,6 +132,7 @@ opt_editor=""
 opt_dist=""
 opt_nodedir=""
 opt_jquery="" # "", "yes" or "no"
+opt_runtime="" # "", "yes" or "no"
 opt_hmr=""    # "", "no"
 opt_host=""
 opt_port=""
@@ -174,6 +177,8 @@ while (($#)); do
   --ws-url) require_value "$1" "${2:-}"; opt_wsurl="$2"; shift ;;
   --jquery) opt_jquery="yes" ;;
   --no-jquery) opt_jquery="no" ;;
+  --runtime) opt_runtime="yes" ;;
+  --no-runtime) opt_runtime="no" ;;
   --hmr) opt_hmr="yes" ;;
   --no-hmr) opt_hmr="no" ;;
   --)
@@ -272,6 +277,7 @@ envassign=("WEBPACK_ROOT_DIR=$WORKING_DIR" "WEBPACK_THEME_DIR=$dir")
 [[ -n "$opt_dist" ]] && envassign+=("WEBPACK_DIST_DIR=$opt_dist")
 [[ -n "$opt_nodedir" ]] && envassign+=("WEBPACK_NODE_DIR=$opt_nodedir")
 [[ -n "$opt_jquery" ]] && envassign+=("WEBPACK_INCLUDE_JQUERY=$opt_jquery")
+[[ -n "$opt_runtime" ]] && envassign+=("WEBPACK_RUNTIME_CHUNK=$opt_runtime")
 [[ -n "$opt_hmr" ]] && envassign+=("WEBPACK_HMR=$opt_hmr")
 [[ -n "$opt_host" ]] && envassign+=("WEBPACK_DEV_HOST=$opt_host")
 [[ -n "$opt_port" ]] && envassign+=("WEBPACK_DEV_PORT=$opt_port")
