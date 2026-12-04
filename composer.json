@@ -30,7 +30,6 @@
     }
   },
   "require": {
-    "silverstripe/framework": "^6.3.10",
     "sunnysideup/webpack_requirements_backend": "dev-main"
   }
 }
