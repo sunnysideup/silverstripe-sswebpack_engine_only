@@ -30,6 +30,6 @@
     }
   },
   "require": {
-    "sunnysideup/webpack_requirements_backend": "dev-main"
+    "sunnysideup/webpack_requirements_backend": "*"
   }
 }
