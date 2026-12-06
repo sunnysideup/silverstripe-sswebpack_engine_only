@@ -38,7 +38,10 @@ const JS_FILE_PROVIDED = arg('js_file', 'src/main.js')
 const CSS_FILE_PROVIDED = arg('css_file', 'src/style.scss')
 const EDITOR_FILE_PROVIDED = arg('editor_file', 'src/editor.scss')
 
-const INCLUDE_JQUERY_PROVIDED = arg('include_jquery', 'yes')
+const INCLUDE_JQUERY_PROVIDED = arg('include_jquery', 'no')
+
+// Babel React preset (JSX in .js/.jsx files). Off by default.
+const REACT_PROVIDED = arg('react', 'no')
 
 // Separate runtime.js (webpack bootstrap), to be loaded before app.js.
 // Off by default: with a single JS entry point it only costs an extra request.
@@ -78,7 +81,8 @@ const EDITOR_FILE = EDITOR_FILE_PROVIDED
   : ''
 
 const RUNTIME_CHUNK = String(RUNTIME_CHUNK_PROVIDED).toLowerCase() === 'yes'
-const JQ_INCLUDED = String(INCLUDE_JQUERY_PROVIDED).toLowerCase() !== 'no'
+const REACT_ENABLED = String(REACT_PROVIDED).toLowerCase() === 'yes'
+const JQ_INCLUDED = String(INCLUDE_JQUERY_PROVIDED).toLowerCase() === 'yes'
 const MANIFEST_PREFIX = path.basename(DIST_DIR) || 'dist'
 
 const IS_DEV_SERVER = Encore.isDevServer()
@@ -101,6 +105,7 @@ row('node_dir', rel(NODE_DIR))
 row('dist_dir', rel(DIST_DIR))
 row('include_jquery', JQ_INCLUDED ? 'yes' : 'no')
 row('runtime_chunk', RUNTIME_CHUNK ? 'yes' : 'no')
+row('react', REACT_ENABLED ? 'yes' : 'no')
 if (IS_DEV_SERVER) row('dev_server', `http://${DEV_HOST}:${DEV_PORT}`)
 if (IS_DEV_SERVER) row('served_at', PUBLIC_PATH_DEV)
 if (IS_DEV_SERVER) row('hmr_socket', WS_URL)
@@ -195,6 +200,10 @@ if (IS_DEV_SERVER) {
   })
 } else {
   Encore.setPublicPath('./')
+}
+
+if (REACT_ENABLED) {
+  Encore.enableReactPreset()
 }
 
 if (RUNTIME_CHUNK) {

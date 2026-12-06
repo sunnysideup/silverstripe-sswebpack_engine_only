@@ -86,6 +86,7 @@ variables the config reads.
 | `-n, --node-dir DIR`     | `<theme>/my_node_modules`      | Extra node_modules location               |
 | `--jquery` / `--no-jquery` | excluded                     | Include / exclude jQuery in the bundle    |
 | `--runtime` / `--no-runtime` | no runtime.js              | Emit webpack's runtime as a separate `runtime.js` |
+| `--react` / `--no-react` | JSX not compiled               | Compile JSX in `.js` / `.jsx` files (Babel React preset) |
 | `-h, --help`             |                                | Show help                                 |
 
 `hot`-only flags:
@@ -116,7 +117,7 @@ npm run build --theme_dir=themes/mytheme           # ❌ fails on npm 12
 ```
 
 Every flag above has a matching `WEBPACK_*` variable (`--css` → `WEBPACK_CSS_FILE`,
-`--no-jquery` → `WEBPACK_INCLUDE_JQUERY=no`, and so on).
+`--jquery` → `WEBPACK_INCLUDE_JQUERY=yes`, `--no-jquery` → `WEBPACK_INCLUDE_JQUERY=no`, and so on).
 
 ---
 

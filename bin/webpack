@@ -66,6 +66,8 @@ print_help() {
          --no-jquery      exclude jQuery              (default)
          --runtime        emit a separate runtime.js  (load before app.js)
          --no-runtime     webpack runtime inside app.js (default)
+         --react          compile JSX (React preset)
+         --no-react       no JSX support              (default)
      -h, --help           show this message
 
    Options for 'hot' only:
@@ -133,6 +135,7 @@ opt_dist=""
 opt_nodedir=""
 opt_jquery="" # "", "yes" or "no"
 opt_runtime="" # "", "yes" or "no"
+opt_react="" # "", "yes" or "no"
 opt_hmr=""    # "", "no"
 opt_host=""
 opt_port=""
@@ -179,6 +182,8 @@ while (($#)); do
   --no-jquery) opt_jquery="no" ;;
   --runtime) opt_runtime="yes" ;;
   --no-runtime) opt_runtime="no" ;;
+  --react) opt_react="yes" ;;
+  --no-react) opt_react="no" ;;
   --hmr) opt_hmr="yes" ;;
   --no-hmr) opt_hmr="no" ;;
   --)
@@ -278,6 +283,7 @@ envassign=("WEBPACK_ROOT_DIR=$WORKING_DIR" "WEBPACK_THEME_DIR=$dir")
 [[ -n "$opt_nodedir" ]] && envassign+=("WEBPACK_NODE_DIR=$opt_nodedir")
 [[ -n "$opt_jquery" ]] && envassign+=("WEBPACK_INCLUDE_JQUERY=$opt_jquery")
 [[ -n "$opt_runtime" ]] && envassign+=("WEBPACK_RUNTIME_CHUNK=$opt_runtime")
+[[ -n "$opt_react" ]] && envassign+=("WEBPACK_REACT=$opt_react")
 [[ -n "$opt_hmr" ]] && envassign+=("WEBPACK_HMR=$opt_hmr")
 [[ -n "$opt_host" ]] && envassign+=("WEBPACK_DEV_HOST=$opt_host")
 [[ -n "$opt_port" ]] && envassign+=("WEBPACK_DEV_PORT=$opt_port")

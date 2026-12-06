@@ -12,7 +12,7 @@
 
 ### Changed
 - Build options are now read from `WEBPACK_*` environment variables (legacy `npm_config_*` still works). This is needed because npm 12 rejects unknown `--flags` on `npm run`.
-- jQuery is no longer included in the bundle by default. Use `--jquery` to include it. The config default is still `yes` when the config is run directly through npm.
+- jQuery is no longer included in the bundle by default. Use `--jquery` to include it.
 - Dev builds now write separate `.map` source-map files. Terser strips `console.*` calls only in production builds.
 - Module resolution looks in the theme's `my_node_modules` first, then falls back to the standard `node_modules`.
 - `install` also runs `npm audit fix` (without aborting on leftover issues) and refreshes the browserslist database.
