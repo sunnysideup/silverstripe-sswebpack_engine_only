@@ -316,8 +316,9 @@ if [[ "$cmd" == "install" ]]; then
       return 0
     fi
 
+    # run in the engine folder (the project root usually has no package.json);
     # timeout guards against a hung network call; || captures the failure
-    if timeout 120 npx --yes update-browserslist-db@latest; then
+    if (cd "$WORKING_DIR/$ENGINE_DIR" && timeout 120 npx --yes update-browserslist-db@latest); then
       echo "INFO: browserslist DB updated."
     else
       local rc=$?
@@ -326,17 +327,24 @@ if [[ "$cmd" == "install" ]]; then
     fi
   }
 
-  update_browserslist
+  # 'npm audit fix' exits non-zero when some issues cannot be fixed automatically;
+  # that must not stop the install (set -e), so report it and carry on.
+  npm_install_and_audit() { # $1 = folder
+    (cd "$1" && npm install) || return 1
+    (cd "$1" && npm audit fix) || echo "WARN: npm audit could not fix everything in $1, continuing." >&2
+  }
+
   echo "-----------------------------"
   echo "installing engine deps"
   echo "-----------------------------"
-  (cd "$WORKING_DIR/$ENGINE_DIR" && npm install && npm audit fix)
+  npm_install_and_audit "$WORKING_DIR/$ENGINE_DIR"
+  update_browserslist
 
   if [[ -d "$WORKING_DIR/$dir/my_node_modules" ]]; then
     echo "-----------------------------"
     echo "installing project modules in $dir/my_node_modules"
     echo "-----------------------------"
-    (cd "$WORKING_DIR/$dir/my_node_modules" && npm install && npm audit fix)
+    npm_install_and_audit "$WORKING_DIR/$dir/my_node_modules"
   else
     echo "No $dir/my_node_modules/ folder — skipping project-module install."
   fi
