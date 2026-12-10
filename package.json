@@ -12,10 +12,10 @@
     "build": "./node_modules/.bin/encore production"
   },
   "devDependencies": {
-    "@babel/core": "^7",
-    "@babel/preset-env": "^7",
-    "@babel/preset-react": "^7",
-    "@symfony/webpack-encore": "^5.3.1",
+    "@babel/core": "^8",
+    "@babel/preset-env": "^8",
+    "@babel/preset-react": "^8",
+    "@symfony/webpack-encore": "^7.2.1",
     "babel-loader": "^10",
     "mdn-data": "^2",
     "sass": "^1",
@@ -34,6 +34,6 @@
     "serialize-javascript": "^7.0.3"
   },
   "allowScripts": {
-    "@parcel/watcher@2.5.6": true
+    "@parcel/watcher@2.6.0": true
   }
 }

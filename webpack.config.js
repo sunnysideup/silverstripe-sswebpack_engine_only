@@ -1,6 +1,6 @@
 const path = require('node:path')
 const fs = require('node:fs')
-const Encore = require('@symfony/webpack-encore')
+const Encore = require('@symfony/webpack-encore').default
 
 /* -------------------------------------------------------------------------- *
  *  Parameters
@@ -151,8 +151,8 @@ Encore
     '~': ROOT_DIR,
     PROJECT_ROOT_DIR: ROOT_DIR
   })
-  .configureTerserPlugin((options) => {
-    options.terserOptions = {
+  .configureJsMinimizerPlugin((options) => {
+    options.minimizerOptions = {
       compress: { drop_console: Encore.isProduction() }
     }
   })
@@ -237,20 +237,23 @@ if (JQ_INCLUDED) {
 /* -------------------------------------------------------------------------- *
  *  Raw webpack config tweaks
  * -------------------------------------------------------------------------- */
-const config = Encore.getWebpackConfig()
+// Encore 7: getWebpackConfig() is async; webpack accepts a promise as config
+const configPromise = Encore.getWebpackConfig().then((config) => {
+  if (!Encore.isProduction()) {
+    // Force standalone .map files in dev builds instead of inline/eval maps.
+    config.devtool = 'source-map'
+  }
 
-if (!Encore.isProduction()) {
-  // Force standalone .map files in dev builds instead of inline/eval maps.
-  config.devtool = 'source-map'
-}
+  // custom node_modules first, then the standard lookup as a fallback
+  config.resolve.modules = [NODE_DIR, 'node_modules']
 
-// custom node_modules first, then the standard lookup as a fallback
-config.resolve.modules = [NODE_DIR, 'node_modules']
+  rule()
+  console.log('  aliases (use ~ in scss to reference the project root):')
+  console.log(config.resolve.alias)
+  rule()
 
-rule()
-console.log('  aliases (use ~ in scss to reference the project root):')
-console.log(config.resolve.alias)
-rule()
+  return config
+})
 
 /* -------------------------------------------------------------------------- *
  *  Optional: run a shell script on every rebuild (e.g. SRI generation)
@@ -271,11 +274,11 @@ class RunCommandOnChange {
   }
 }
 
-// config.plugins.push(new RunCommandOnChange())
+// configPromise.then((config) => config.plugins.push(new RunCommandOnChange()))
 
 /* -------------------------------------------------------------------------- *
  *  Optional: polling instead of inotify (handy on VMs / mounted volumes)
  * -------------------------------------------------------------------------- */
-// config.watchOptions = { poll: 250 }
+// configPromise.then((config) => { config.watchOptions = { poll: 250 } })
 
-module.exports = config
+module.exports = configPromise
