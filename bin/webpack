@@ -9,6 +9,7 @@ shopt -s nullglob
 #
 # Commands:
 #   install   install engine deps + the theme's project modules
+#   audit     npm audit report only, changes nothing
 #   hot       dev build served with hot reloading (HMR) in the browser
 #   watch     dev build, rebuild on change (to disk, no browser integration)
 #   build     production build
@@ -44,6 +45,7 @@ print_help() {
 
    Commands:
      install              engine deps + the theme's project modules
+     audit                npm audit report only (engine + theme modules)
      hot                  dev build with hot reloading (HMR) in the browser
      watch                dev build, rebuild on change (to disk)
      build                production build
@@ -206,7 +208,7 @@ done
 [[ -z "$cmd" ]] && help_and_exit 1
 
 case "$cmd" in
-install | hot | watch | build) ;;
+install | audit | hot | watch | build) ;;
 *)
   echo "Unknown command: $cmd" >&2
   help_and_exit 1
@@ -248,7 +250,7 @@ if [[ ! -d "$WORKING_DIR/$dir" ]]; then
   echo "Theme folder not found: $dir" >&2
   exit 1
 fi
-if [[ "$cmd" != "install" && ! -f "$WORKING_DIR/$dir/$MARKER" ]]; then
+if [[ "$cmd" != "install" && "$cmd" != "audit" && ! -f "$WORKING_DIR/$dir/$MARKER" ]]; then
   echo "Theme '$dir' has no $MARKER — is it the right folder?" >&2
   exit 1
 fi
@@ -307,7 +309,44 @@ fi
 # ---------------------------------------------------------------------------
 # dispatch
 # ---------------------------------------------------------------------------
-if [[ "$cmd" == "install" ]]; then
+# Report-only npm audit summary for $1 (never fatal).
+audit_report() {
+  local label="$1" folder="$2" out rc=0
+  out="$(cd "$folder" && npm audit 2>&1)" || rc=$?
+  echo "-----------------------------"
+  if ((rc == 0)); then
+    echo "AUDIT REPORT ($label): no known vulnerabilities."
+  else
+    echo "AUDIT REPORT ($label): vulnerabilities found. Fix with: (cd $folder && npm audit fix)"
+    echo "$out" | grep -E "severity vulnerabilit|^[a-z@].* (<|>)" | head -n 15 >&2 || true
+  fi
+  echo "-----------------------------"
+}
+
+# npm install + npm audit fix in $1. Audit problems are reported, never fatal.
+install_and_audit() {
+  local label="$1" folder="$2" audit_rc=0
+  echo "-----------------------------"
+  echo "installing $label in $folder"
+  echo "-----------------------------"
+  (cd "$folder" && npm install) || { echo "npm install failed in $folder" >&2; exit 1; }
+  (cd "$folder" && npm audit fix) || audit_rc=$?
+  if ((audit_rc == 0)); then
+    echo "AUDIT REPORT ($label): no known vulnerabilities remain."
+  else
+    echo "AUDIT REPORT ($label): vulnerabilities remain (npm audit fix exit ${audit_rc})." >&2
+    echo "  Details: (cd $folder && npm audit)" >&2
+  fi
+}
+
+if [[ "$cmd" == "audit" ]]; then
+  audit_report "engine deps" "$WORKING_DIR/$ENGINE_DIR"
+  if [[ -d "$WORKING_DIR/$dir/my_node_modules/node_modules" ]]; then
+    audit_report "project modules" "$WORKING_DIR/$dir/my_node_modules"
+  else
+    echo "No $dir/my_node_modules/node_modules — run: webpack install"
+  fi
+elif [[ "$cmd" == "install" ]]; then
 
   update_browserslist() {
     # Skip cleanly if node tooling isn't present
@@ -318,7 +357,7 @@ if [[ "$cmd" == "install" ]]; then
 
     # run in the engine folder (the project root usually has no package.json);
     # timeout guards against a hung network call; || captures the failure
-    if (cd "$WORKING_DIR/$ENGINE_DIR" && timeout 120 npx --yes update-browserslist-db@latest); then
+    if timeout 120 npx --yes update-browserslist-db@latest; then
       echo "INFO: browserslist DB updated."
     else
       local rc=$?
@@ -344,11 +383,20 @@ if [[ "$cmd" == "install" ]]; then
     echo "-----------------------------"
     echo "installing project modules in $dir/my_node_modules"
     echo "-----------------------------"
-    npm_install_and_audit "$WORKING_DIR/$dir/my_node_modules"
+    install_and_audit "$WORKING_DIR/$dir/my_node_modules"
   else
     echo "No $dir/my_node_modules/ folder — skipping project-module install."
   fi
 else
+  # install anything missing, so a fresh checkout builds without a manual install
+  node_dir="${opt_nodedir:-$dir/my_node_modules}"
+  if [[ ! -d "$WORKING_DIR/$ENGINE_DIR/node_modules" ]]; then
+    install_and_audit "engine deps" "$WORKING_DIR/$ENGINE_DIR"
+  fi
+  if [[ -f "$WORKING_DIR/$node_dir/package.json" && ! -d "$WORKING_DIR/$node_dir/node_modules" ]]; then
+    install_and_audit "project modules" "$WORKING_DIR/$node_dir"
+  fi
+
   # map the friendly command name to the npm script name
   npm_script="$cmd"
   [[ "$cmd" == "hot" ]] && npm_script="dev-server"

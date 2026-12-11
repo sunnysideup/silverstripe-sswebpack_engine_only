@@ -56,7 +56,8 @@ webpack <command> [theme-dir] [options]
 
 | Command   | What it does                                                        |
 |-----------|---------------------------------------------------------------------|
-| `install` | Install engine deps **and** the theme's project modules             |
+| `install` | Install engine deps **and** the theme's project modules, run `npm audit fix` and print an audit report |
+| `audit`   | Print an `npm audit` report for the engine and the theme's project modules (changes nothing) |
 | `hot`     | Dev build served with **hot reloading** (CSS hot-injection)         |
 | `watch`   | Dev build, rebuilt on every save (to disk, no browser integration)  |
 | `build`   | Production build                                                     |
@@ -205,6 +206,11 @@ mytheme/
   `mytheme/my_node_modules/` (or in `mytheme/src/`) and run
   `npm init -y && npm install` there. `webpack install` picks up
   `my_node_modules/` automatically.
+- `hot`, `watch` and `build` install any missing `node_modules` (engine and
+  `my_node_modules/`) automatically, so a fresh checkout builds without a
+  manual `install`. They do not run an audit; use `webpack audit` for that.
+- Audit problems are reported but never stop `install`. Fixing the rest may need
+  `npm audit fix --force` in the relevant folder (breaking changes, so review it).
 
 ### jQuery
 
