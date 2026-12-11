@@ -31,7 +31,8 @@
     "> 1%"
   ],
   "overrides": {
-    "serialize-javascript": "^7.0.3"
+    "serialize-javascript": "^7.0.3",
+    "css-what": "^8.1.0"
   },
   "allowScripts": {
     "@parcel/watcher@2.6.0": true
