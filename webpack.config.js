@@ -169,6 +169,10 @@ Encore
     '~': ROOT_DIR,
     PROJECT_ROOT_DIR: ROOT_DIR
   })
+  // Encore 7 has no default CSS minifier
+  .configureCssMinimizerPlugin((options, MinimizerPlugin) => {
+    options.minify = MinimizerPlugin.lightningCssMinify
+  })
   .configureJsMinimizerPlugin((options) => {
     options.minimizerOptions = {
       compress: { drop_console: Encore.isProduction() }

@@ -17,6 +17,7 @@
 - Upgraded to Babel 8 and Webpack Encore 7; the webpack config now returns a promise. jQuery 4 uses its UMD build when included.
 - `sunnysideup/webpack_requirements_backend` is now a required package rather than a suggestion.
 - The theme entry check now respects `--js`.
+- Production builds minify CSS with Lightning CSS (Encore 7 has no default CSS minifier).
 - README updated to match.
 
 ### Removed

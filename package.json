@@ -18,6 +18,7 @@
     "@symfony/webpack-encore": "^7.2.1",
     "@vue/compiler-sfc": "^3.5.47",
     "babel-loader": "^10",
+    "lightningcss": "^1.33.0",
     "mdn-data": "^2",
     "sass": "^1",
     "sass-loader": "^16.0.7",
