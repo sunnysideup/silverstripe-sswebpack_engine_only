@@ -72,6 +72,8 @@ print_help() {
          --no-react       no JSX support              (default)
          --vue            compile .vue files (Vue 3 single file components)
          --no-vue         do not compile .vue files   (default)
+         --css-minify     minify production CSS with Lightning CSS (default)
+         --no-css-minify  leave CSS unminified (for a later minifier, e.g. PostCSS + cssnano)
      -h, --help           show this message
 
    Options for 'hot' only:
@@ -141,6 +143,7 @@ opt_jquery="" # "", "yes" or "no"
 opt_runtime="" # "", "yes" or "no"
 opt_react="" # "", "yes" or "no"
 opt_vue=""    # "", "yes" or "no"
+opt_cssminify="" # "", "yes" or "no"
 opt_hmr=""    # "", "no"
 opt_host=""
 opt_port=""
@@ -191,6 +194,8 @@ while (($#)); do
   --no-react) opt_react="no" ;;
   --vue) opt_vue="yes" ;;
   --no-vue) opt_vue="no" ;;
+  --css-minify) opt_cssminify="yes" ;;
+  --no-css-minify) opt_cssminify="no" ;;
   --hmr) opt_hmr="yes" ;;
   --no-hmr) opt_hmr="no" ;;
   --)
@@ -292,6 +297,7 @@ envassign=("WEBPACK_ROOT_DIR=$WORKING_DIR" "WEBPACK_THEME_DIR=$dir")
 [[ -n "$opt_runtime" ]] && envassign+=("WEBPACK_RUNTIME_CHUNK=$opt_runtime")
 [[ -n "$opt_react" ]] && envassign+=("WEBPACK_REACT=$opt_react")
 [[ -n "$opt_vue" ]] && envassign+=("WEBPACK_VUE=$opt_vue")
+[[ -n "$opt_cssminify" ]] && envassign+=("WEBPACK_CSS_MINIFY=$opt_cssminify")
 [[ -n "$opt_hmr" ]] && envassign+=("WEBPACK_HMR=$opt_hmr")
 [[ -n "$opt_host" ]] && envassign+=("WEBPACK_DEV_HOST=$opt_host")
 [[ -n "$opt_port" ]] && envassign+=("WEBPACK_DEV_PORT=$opt_port")

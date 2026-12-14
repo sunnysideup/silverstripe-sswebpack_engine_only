@@ -89,6 +89,7 @@ variables the config reads.
 | `--runtime` / `--no-runtime` | no runtime.js              | Emit webpack's runtime as a separate `runtime.js` |
 | `--react` / `--no-react` | JSX not compiled               | Compile JSX in `.js` / `.jsx` files (Babel React preset; dev JSX runtime only for `watch` / `hot`) |
 | `--vue` / `--no-vue`     | off                            | Compile Vue 3 `.vue` single file components (add `vue` to your theme's packages) |
+| `--css-minify` / `--no-css-minify` | minify (Lightning CSS) | Minify production CSS. Use `--no-css-minify` when a later step (e.g. PostCSS with Tailwind and cssnano) minifies it: Lightning CSS 1.33 rewrites `:nth-child(7n+1)` as `7n1` inside unknown at-rules such as Tailwind's `@screen`. |
 | `-h, --help`             |                                | Show help                                 |
 
 `hot`-only flags:

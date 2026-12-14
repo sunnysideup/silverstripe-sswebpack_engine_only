@@ -21,6 +21,7 @@
 - README updated to match.
 
 ### Fixed
+- New `--css-minify` / `--no-css-minify` option (`WEBPACK_CSS_MINIFY`, default `yes`). Lightning CSS 1.33 breaks `:nth-child(7n+1)` (becomes `7n1`) inside unknown at-rules such as Tailwind's `@screen`, so themes that run Tailwind in a later PostCSS step should build with `--no-css-minify`.
 - With `--react`, production builds no longer call `jsxDEV()` (undefined in React's production runtime, so React apps failed to mount). The Babel React preset now uses the development runtime only for `watch` / `hot`.
 
 ### Removed

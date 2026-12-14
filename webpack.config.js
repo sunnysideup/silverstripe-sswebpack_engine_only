@@ -50,6 +50,12 @@ const RUNTIME_CHUNK_PROVIDED = arg('runtime_chunk', 'no')
 // Compile Vue 3 single file components (.vue). Off by default.
 const VUE_PROVIDED = arg('vue', 'no')
 
+// Minify production CSS with Lightning CSS. Turn off when a later step (e.g.
+// PostCSS with Tailwind and cssnano) minifies it: Lightning CSS 1.33 rewrites
+// :nth-child(7n+1) as :nth-child(7n1) inside unknown at-rules such as
+// Tailwind's @screen, which breaks those selectors.
+const CSS_MINIFY_PROVIDED = arg('css_minify', 'yes')
+
 // Dev-server host/port (override with WEBPACK_DEV_HOST / WEBPACK_DEV_PORT)
 const DEV_HOST = arg('dev_host', 'localhost')
 const DEV_PORT = Number(arg('dev_port', '8080'))
@@ -86,6 +92,7 @@ const EDITOR_FILE = EDITOR_FILE_PROVIDED
 const RUNTIME_CHUNK = String(RUNTIME_CHUNK_PROVIDED).toLowerCase() === 'yes'
 const REACT_ENABLED = String(REACT_PROVIDED).toLowerCase() === 'yes'
 const VUE_INCLUDED = String(VUE_PROVIDED).toLowerCase() === 'yes'
+const CSS_MINIFY = String(CSS_MINIFY_PROVIDED).toLowerCase() !== 'no'
 const JQ_INCLUDED = String(INCLUDE_JQUERY_PROVIDED).toLowerCase() === 'yes'
 const MANIFEST_PREFIX = path.basename(DIST_DIR) || 'dist'
 
@@ -111,6 +118,7 @@ row('include_jquery', JQ_INCLUDED ? 'yes' : 'no')
 row('runtime_chunk', RUNTIME_CHUNK ? 'yes' : 'no')
 row('react', REACT_ENABLED ? 'yes' : 'no')
 row('vue', VUE_INCLUDED ? 'yes' : 'no')
+row('css_minify', CSS_MINIFY ? 'yes' : 'no')
 if (IS_DEV_SERVER) row('dev_server', `http://${DEV_HOST}:${DEV_PORT}`)
 if (IS_DEV_SERVER) row('served_at', PUBLIC_PATH_DEV)
 if (IS_DEV_SERVER) row('hmr_socket', WS_URL)
@@ -169,15 +177,18 @@ Encore
     '~': ROOT_DIR,
     PROJECT_ROOT_DIR: ROOT_DIR
   })
-  // Encore 7 has no default CSS minifier
-  .configureCssMinimizerPlugin((options, MinimizerPlugin) => {
-    options.minify = MinimizerPlugin.lightningCssMinify
-  })
   .configureJsMinimizerPlugin((options) => {
     options.minimizerOptions = {
       compress: { drop_console: Encore.isProduction() }
     }
   })
+
+// Encore 7 has no default CSS minifier. Without this call Encore adds none.
+if (CSS_MINIFY) {
+  Encore.configureCssMinimizerPlugin((options, MinimizerPlugin) => {
+    options.minify = MinimizerPlugin.lightningCssMinify
+  })
+}
 
 /* -------------------------------------------------------------------------- *
  *  Public path + dev-server / HMR
