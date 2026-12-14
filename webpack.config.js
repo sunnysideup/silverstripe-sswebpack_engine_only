@@ -169,11 +169,6 @@ Encore
     '~': ROOT_DIR,
     PROJECT_ROOT_DIR: ROOT_DIR
   })
-  // postcss-svgo corrupts some inline SVG data URLs (e.g. in swiper.min.css),
-  // which makes browsers drop every rule after them. Leave SVG data URLs alone.
-  .configureCssMinimizerPlugin((options) => {
-    options.minimizerOptions = { preset: ['default', { svgo: false }] }
-  })
   .configureJsMinimizerPlugin((options) => {
     options.minimizerOptions = {
       compress: { drop_console: Encore.isProduction() }

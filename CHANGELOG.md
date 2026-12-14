@@ -16,7 +16,6 @@
 - Browserslist database update now runs in the engine folder.
 - Upgraded to Babel 8 and Webpack Encore 7; the webpack config now returns a promise. jQuery 4 uses its UMD build when included.
 - `sunnysideup/webpack_requirements_backend` is now a required package rather than a suggestion.
-- CSS minification no longer runs `svgo` on inline SVG data URLs, which corrupted some of them and made browsers drop the rest of the stylesheet.
 - The theme entry check now respects `--js`.
 - README updated to match.
 
