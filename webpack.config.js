@@ -225,7 +225,12 @@ if (IS_DEV_SERVER) {
 }
 
 if (REACT_ENABLED) {
-  Encore.enableReactPreset()
+  // Babel 8 otherwise guesses "development" from BABEL_ENV / NODE_ENV (which
+  // are not set), so production builds called jsxDEV(), missing in React's
+  // production runtime ("jsxDEV is not a function").
+  Encore.enableReactPreset((options) => {
+    options.development = !Encore.isProduction()
+  })
 }
 
 if (RUNTIME_CHUNK) {

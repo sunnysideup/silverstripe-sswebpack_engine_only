@@ -20,6 +20,9 @@
 - Production builds minify CSS with Lightning CSS (Encore 7 has no default CSS minifier).
 - README updated to match.
 
+### Fixed
+- With `--react`, production builds no longer call `jsxDEV()` (undefined in React's production runtime, so React apps failed to mount). The Babel React preset now uses the development runtime only for `watch` / `hot`.
+
 ### Removed
 - jQuery is no longer bundled by default.
 
