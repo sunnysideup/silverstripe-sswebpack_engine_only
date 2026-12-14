@@ -5,6 +5,8 @@
 ### Added
 - `webpack audit` command: prints an `npm audit` report for the engine and the theme's project modules without changing anything.
 - `--react` / `--no-react` option (`WEBPACK_REACT`) to compile JSX using the Babel React preset (off by default).
+- CSS `url()`s that point at missing files are left as they are, with a warning, instead of failing the build.
+- Opt-in `--vue` flag (`WEBPACK_VUE=yes`) to compile Vue 3 single file components. The theme needs `vue` ^3 in its own packages.
 - `--runtime` / `--no-runtime` option (`WEBPACK_RUNTIME_CHUNK`) to emit webpack's runtime as a separate `runtime.js`.
 - `hot`, `watch` and `build` now install missing `node_modules` automatically, so a fresh checkout builds without a manual `install`.
 
@@ -14,6 +16,8 @@
 - Browserslist database update now runs in the engine folder.
 - Upgraded to Babel 8 and Webpack Encore 7; the webpack config now returns a promise. jQuery 4 uses its UMD build when included.
 - `sunnysideup/webpack_requirements_backend` is now a required package rather than a suggestion.
+- CSS minification no longer runs `svgo` on inline SVG data URLs, which corrupted some of them and made browsers drop the rest of the stylesheet.
+- The theme entry check now respects `--js`.
 - README updated to match.
 
 ### Removed

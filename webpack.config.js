@@ -47,6 +47,9 @@ const REACT_PROVIDED = arg('react', 'no')
 // Off by default: with a single JS entry point it only costs an extra request.
 const RUNTIME_CHUNK_PROVIDED = arg('runtime_chunk', 'no')
 
+// Compile Vue 3 single file components (.vue). Off by default.
+const VUE_PROVIDED = arg('vue', 'no')
+
 // Dev-server host/port (override with WEBPACK_DEV_HOST / WEBPACK_DEV_PORT)
 const DEV_HOST = arg('dev_host', 'localhost')
 const DEV_PORT = Number(arg('dev_port', '8080'))
@@ -82,6 +85,7 @@ const EDITOR_FILE = EDITOR_FILE_PROVIDED
 
 const RUNTIME_CHUNK = String(RUNTIME_CHUNK_PROVIDED).toLowerCase() === 'yes'
 const REACT_ENABLED = String(REACT_PROVIDED).toLowerCase() === 'yes'
+const VUE_INCLUDED = String(VUE_PROVIDED).toLowerCase() === 'yes'
 const JQ_INCLUDED = String(INCLUDE_JQUERY_PROVIDED).toLowerCase() === 'yes'
 const MANIFEST_PREFIX = path.basename(DIST_DIR) || 'dist'
 
@@ -106,6 +110,7 @@ row('dist_dir', rel(DIST_DIR))
 row('include_jquery', JQ_INCLUDED ? 'yes' : 'no')
 row('runtime_chunk', RUNTIME_CHUNK ? 'yes' : 'no')
 row('react', REACT_ENABLED ? 'yes' : 'no')
+row('vue', VUE_INCLUDED ? 'yes' : 'no')
 if (IS_DEV_SERVER) row('dev_server', `http://${DEV_HOST}:${DEV_PORT}`)
 if (IS_DEV_SERVER) row('served_at', PUBLIC_PATH_DEV)
 if (IS_DEV_SERVER) row('hmr_socket', WS_URL)
@@ -144,12 +149,30 @@ Encore
   .addEntry('app', JS_FILE)
   .addStyleEntry('main', CSS_FILE)
   .enableSassLoader()
+  // Legacy CSS often points at image/font files that no longer exist. Leave
+  // those url()s untouched (with a warning) instead of failing the build.
+  .configureCssLoader((options) => {
+    options.url = {
+      filter: (url, resourcePath) => {
+        if (!/^\.{1,2}\//.test(url)) return true
+        const file = path.resolve(path.dirname(resourcePath), url.split(/[?#]/)[0])
+        if (fs.existsSync(file)) return true
+        console.warn(`  ! missing file in css url(), left as is: ${url} (in ${rel(resourcePath)})`)
+        return false
+      }
+    }
+  })
   .enableSourceMaps(!Encore.isProduction())
   .addAliases({
     my_node_modules: NODE_DIR,
     modules: NODE_DIR,
     '~': ROOT_DIR,
     PROJECT_ROOT_DIR: ROOT_DIR
+  })
+  // postcss-svgo corrupts some inline SVG data URLs (e.g. in swiper.min.css),
+  // which makes browsers drop every rule after them. Leave SVG data URLs alone.
+  .configureCssMinimizerPlugin((options) => {
+    options.minimizerOptions = { preset: ['default', { svgo: false }] }
   })
   .configureJsMinimizerPlugin((options) => {
     options.minimizerOptions = {
@@ -210,6 +233,11 @@ if (RUNTIME_CHUNK) {
   Encore.enableSingleRuntimeChunk()
 } else {
   Encore.disableSingleRuntimeChunk()
+}
+
+// optional Vue 3 single file components (needs `vue` in the theme's node_modules)
+if (VUE_INCLUDED) {
+  Encore.enableVueLoader(() => {}, { version: 3 })
 }
 
 // optional editor stylesheet (TinyMCE)

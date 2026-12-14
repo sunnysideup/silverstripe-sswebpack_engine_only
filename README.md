@@ -88,6 +88,7 @@ variables the config reads.
 | `--jquery` / `--no-jquery` | excluded                     | Include / exclude jQuery in the bundle    |
 | `--runtime` / `--no-runtime` | no runtime.js              | Emit webpack's runtime as a separate `runtime.js` |
 | `--react` / `--no-react` | JSX not compiled               | Compile JSX in `.js` / `.jsx` files (Babel React preset) |
+| `--vue` / `--no-vue`     | off                            | Compile Vue 3 `.vue` single file components (add `vue` to your theme's packages) |
 | `-h, --help`             |                                | Show help                                 |
 
 `hot`-only flags:

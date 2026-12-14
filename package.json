@@ -16,10 +16,13 @@
     "@babel/preset-env": "^8",
     "@babel/preset-react": "^8",
     "@symfony/webpack-encore": "^7.2.1",
+    "@vue/compiler-sfc": "^3.5.47",
     "babel-loader": "^10",
     "mdn-data": "^2",
     "sass": "^1",
     "sass-loader": "^16.0.7",
+    "vue": "^3.5.47",
+    "vue-loader": "^17.4.2",
     "webpack": "^5",
     "webpack-cli": "^6"
   },
