@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased] — from ca10794 to f5a486b (2026-12-14)
+
+### Added
+- `webpack audit` command: prints an `npm audit` report for the engine and the theme's project modules without changing anything.
+- `--runtime` / `--no-runtime` options (`WEBPACK_RUNTIME_CHUNK`) to emit webpack's runtime as a separate `runtime.js`.
+- `--react` / `--no-react` options (`WEBPACK_REACT`) to compile JSX using the Babel React preset.
+- `hot`, `watch` and `build` now install missing `node_modules` automatically.
+
+### Changed
+- `webpack install` now runs `npm install` and `npm audit fix` for the engine and project modules, then prints an audit report. Audit problems never stop the install.
+- Defaults changed: jQuery is now excluded from the bundle unless `--jquery` is passed, and `runtime.js` is no longer emitted unless `--runtime` is passed (the bootstrap code lives in `app.js`).
+- The browserslist update now runs in the engine folder.
+- `composer.json` now requires `sunnysideup/webpack_requirements_backend`.
+- README retitled and updated for the new commands and options.
+
+### Dependencies
+- Babel upgraded 7 -> 8 (MAJOR), `@symfony/webpack-encore` 5 -> 7 (MAJOR); `@babel/preset-react` 8 added; `css-what` override added.
+- `webpack.config.js` adapted to Encore 7 (asynchronous config, JS minimizer API).
+
+### Notes
+- Changing the jQuery and runtime defaults can break themes that relied on the old behaviour; set the options explicitly and rebuild.
+- The breaking-changes doc says none were found, despite these default changes.
+
 ## [Unreleased] — from 41e1f5a to ca10794 (2026-11-29)
 
 ### Added
